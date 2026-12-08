@@ -1,24 +1,34 @@
 from django import forms
 from .models import Comment, Post, Profile, Tag
 
-class ProfileForm(forms.ModelForm):
+class BootstrapModelForm(forms.ModelForm):
+    """Add Bootstrap's standard input classes to generated model fields."""
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            if isinstance(field.widget, (forms.CheckboxInput, forms.CheckboxSelectMultiple)):
+                field.widget.attrs["class"] = "form-check-input"
+            else:
+                field.widget.attrs["class"] = "form-control"
+
+class ProfileForm(BootstrapModelForm):
     class Meta:
         model = Profile
         fields = ["bio", "location", "birth_date", "phone"]
         widgets = {"birth_date": forms.DateInput(attrs={"type": "date"})}
 
-class PostForm(forms.ModelForm):
+class PostForm(BootstrapModelForm):
     class Meta:
         model = Post
         fields = ["title", "content", "tags"]
         widgets = {"tags": forms.CheckboxSelectMultiple}
 
-class TagForm(forms.ModelForm):
+class TagForm(BootstrapModelForm):
     class Meta:
         model = Tag
         fields = ["name"]
 
-class CommentForm(forms.ModelForm):
+class CommentForm(BootstrapModelForm):
     class Meta:
         model = Comment
         fields = ["name", "body"]
