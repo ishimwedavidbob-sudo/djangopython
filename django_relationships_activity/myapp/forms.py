@@ -6,7 +6,11 @@ class BootstrapModelForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         for field in self.fields.values():
-            if isinstance(field.widget, (forms.CheckboxInput, forms.CheckboxSelectMultiple)):
+            if isinstance(field.widget, forms.CheckboxSelectMultiple):
+                # Django applies this class to the wrapping <ul>; Bootstrap's
+                # checkboxes are styled directly below.
+                field.widget.attrs["class"] = "list-unstyled m-0"
+            elif isinstance(field.widget, forms.CheckboxInput):
                 field.widget.attrs["class"] = "form-check-input"
             else:
                 field.widget.attrs["class"] = "form-control"
